@@ -3,95 +3,80 @@
         xmlns:vm="using:TowerDefense.ViewModels"
         x:Class="TowerDefense.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Width="850"
-        Height="600"
-        Title="Tower Defense">
-
+        Width="1000" Height="680" MinWidth="920" MinHeight="580"
+        Background="#FAF3FA" Foreground="#30243D" RequestedThemeVariant="Light"
+        Title="Tower Defense | Royaume Stellaire">
     <Window.Styles>
-
-        <Style Selector="ItemsControl#MapItems > ContentPresenter"
-               x:DataType="vm:TileViewModel">
+        <Style Selector="ItemsControl#MapItems > ContentPresenter" x:DataType="vm:TileViewModel">
             <Setter Property="Canvas.Left" Value="{Binding X}"/>
             <Setter Property="Canvas.Top" Value="{Binding Y}"/>
         </Style>
-
-        <Style Selector="ItemsControl#EnemyItems > ContentPresenter"
-               x:DataType="vm:EnemyViewModel">
+        <Style Selector="ItemsControl#EnemyItems > ContentPresenter" x:DataType="vm:EnemyViewModel">
             <Setter Property="Canvas.Left" Value="{Binding X}"/>
             <Setter Property="Canvas.Top" Value="{Binding Y}"/>
         </Style>
-
     </Window.Styles>
-
-    <StackPanel Margin="20" Spacing="15">
-
-        <TextBlock Text="Tower Defense"
-                   FontSize="26"
-                   FontWeight="Bold"/>
-
-        <TextBlock Text="{Binding Status}"
-                   FontSize="16"/>
-
-        <Button Content="Start game"
-                Command="{Binding StartCommand}"/>
-
-        <Grid Width="{Binding BoardWidth}"
-              Height="{Binding BoardHeight}"
-              HorizontalAlignment="Left">
-
-            <ItemsControl x:Name="MapItems"
-                          ItemsSource="{Binding Tiles}">
-
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TileViewModel">
-                        <Border Width="48"
-                                Height="48"
-                                Background="{Binding Background}"
-                                BorderBrush="#303030"
-                                BorderThickness="1">
-
-                            <TextBlock Text="{Binding Label}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="White"/>
-
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-
-            </ItemsControl>
-
-            <ItemsControl x:Name="EnemyItems"
-                          ItemsSource="{Binding Enemies}"
-                          IsHitTestVisible="False">
-
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:EnemyViewModel">
-
-                        <Ellipse Width="24"
-                                 Height="24"
-                                 Fill="{Binding Color}"
-                                 Stroke="Black"
-                                 StrokeThickness="1"/>
-
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-
-            </ItemsControl>
-
-        </Grid>
-
-    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" Spacing="12">
+            <TextBlock Text="Royaume Stellaire" FontSize="28" FontWeight="Bold" Foreground="#7354A6"/>
+            <TextBlock Text="Tower Defense • Protège le royaume" Foreground="#735B73"/>
+            <TextBlock Text="{Binding Status}" FontSize="16"/>
+            <Button Content="Lancer les vagues" Command="{Binding StartCommand}"/>
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <Grid Width="{Binding BoardWidth}" Height="{Binding BoardHeight}" VerticalAlignment="Top">
+                    <ItemsControl x:Name="MapItems" ItemsSource="{Binding Tiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TileViewModel">
+                                <Button Width="48" Height="48" Padding="0" CornerRadius="0"
+                                        Background="{Binding Background}" BorderBrush="{Binding Outline}"
+                                        BorderThickness="{Binding OutlineWidth}" HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center" Command="{Binding SelectCommand}">
+                                    <TextBlock Text="{Binding Label}" Foreground="{Binding Foreground}" FontWeight="SemiBold"/>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl x:Name="EnemyItems" ItemsSource="{Binding Enemies}" IsHitTestVisible="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EnemyViewModel">
+                                <Canvas Width="24" Height="24">
+                                    <Ellipse Width="24" Height="24" Fill="{Binding Color}"
+                                             Stroke="{Binding Outline}" StrokeThickness="2"/>
+                                    <Border Canvas.Top="-5" Width="24" Height="4" Background="#63374F"/>
+                                    <Border Canvas.Top="-5" Width="{Binding HealthWidth}" Height="4" Background="#8DD4A0"/>
+                                    <Path Canvas.Left="13" Canvas.Top="-4"
+                                          Data="M 8,0 L 10,6 L 16,8 L 10,10 L 8,16 L 6,10 L 0,8 L 6,6 Z"
+                                          Fill="#FFE2A6" IsVisible="{Binding ShowSpark}"/>
+                                </Canvas>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+                <StackPanel Width="250" Spacing="8" VerticalAlignment="Top">
+                    <TextBlock Text="Construction" FontSize="18" FontWeight="Bold"/>
+                    <ComboBox ItemsSource="{Binding TowerTypes}" SelectedItem="{Binding SelectedType, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                    <TextBlock Text="{Binding BuildInfo}"/>
+                    <Button Content="Construire" Command="{Binding BuildCommand}"/>
+                    <TextBlock Text="Tour sélectionnée" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding SelectedInfo}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Améliorer" Command="{Binding UpgradeCommand}"/>
+                        <Button Content="Revendre" Command="{Binding SellCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="Stratégie de ciblage" FontWeight="Bold"/>
+                    <ComboBox ItemsSource="{Binding StrategyNames}" SelectedItem="{Binding SelectedStrategy, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                    <Button Content="Appliquer ciblage" Command="{Binding StrategyCommand}"/>
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Text="R : Royale (cible unique)   |   S : Stellaire (zone)   |   G : Givre (ralentissement)" TextWrapping="Wrap"/>
+            <TextBlock Text="Ennemis : sbire (rose), éclaireur (or), colosse (violet). Chiffre sur la tour : niveau." TextWrapping="Wrap" Foreground="#735B73"/>
+        </StackPanel>
+    </ScrollViewer>
 </Window>
