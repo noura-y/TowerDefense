@@ -4,15 +4,23 @@
         x:Class="TowerDefense.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Width="850"
-        Height="560"
+        Height="600"
         Title="Tower Defense">
 
     <Window.Styles>
+
         <Style Selector="ItemsControl#MapItems > ContentPresenter"
                x:DataType="vm:TileViewModel">
             <Setter Property="Canvas.Left" Value="{Binding X}"/>
             <Setter Property="Canvas.Top" Value="{Binding Y}"/>
         </Style>
+
+        <Style Selector="ItemsControl#EnemyItems > ContentPresenter"
+               x:DataType="vm:EnemyViewModel">
+            <Setter Property="Canvas.Left" Value="{Binding X}"/>
+            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+        </Style>
+
     </Window.Styles>
 
     <StackPanel Margin="20" Spacing="15">
@@ -21,35 +29,69 @@
                    FontSize="26"
                    FontWeight="Bold"/>
 
-        <ItemsControl x:Name="MapItems"
-                      ItemsSource="{Binding Tiles}"
-                      Width="{Binding BoardWidth}"
-                      Height="{Binding BoardHeight}"
-                      HorizontalAlignment="Left">
+        <TextBlock Text="{Binding Status}"
+                   FontSize="16"/>
 
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
+        <Button Content="Start game"
+                Command="{Binding StartCommand}"/>
 
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:TileViewModel">
-                    <Border Width="48"
-                            Height="48"
-                            Background="{Binding Background}"
-                            BorderBrush="#303030"
-                            BorderThickness="1">
+        <Grid Width="{Binding BoardWidth}"
+              Height="{Binding BoardHeight}"
+              HorizontalAlignment="Left">
 
-                        <TextBlock Text="{Binding Label}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   Foreground="White"/>
+            <ItemsControl x:Name="MapItems"
+                          ItemsSource="{Binding Tiles}">
 
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
 
-        </ItemsControl>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TileViewModel">
+                        <Border Width="48"
+                                Height="48"
+                                Background="{Binding Background}"
+                                BorderBrush="#303030"
+                                BorderThickness="1">
+
+                            <TextBlock Text="{Binding Label}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="White"/>
+
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+
+            </ItemsControl>
+
+            <ItemsControl x:Name="EnemyItems"
+                          ItemsSource="{Binding Enemies}"
+                          IsHitTestVisible="False">
+
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EnemyViewModel">
+
+                        <Ellipse Width="24"
+                                 Height="24"
+                                 Fill="{Binding Color}"
+                                 Stroke="Black"
+                                 StrokeThickness="1"/>
+
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+
+            </ItemsControl>
+
+        </Grid>
+
     </StackPanel>
 </Window>

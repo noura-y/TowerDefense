@@ -27,8 +27,8 @@ public class TileViewModel
 
     public string Label => Cell.Symbol switch
     {
-        'S' => "S",
-        'B' => "B",
+        'S' => "x(t)",
+        'B' => "y(t)",
         _ => ""
     };
 }
