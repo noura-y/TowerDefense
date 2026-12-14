@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using TowerDefense.Models;
 using TowerDefense.Factories;
 using TowerDefense.Strategies;
+using TowerDefense.Services;
 
 namespace TowerDefense.ViewModels;
 
@@ -19,6 +20,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly Dictionary<Enemy, EnemyViewModel> _enemyViews = new();
     private readonly TowerFactory _towerFactory = new();
     private readonly Dictionary<string, ITargetingStrategy> _strategies = new();
+    private readonly ScoreStore _scoreStore = new();
+    private string _bestScores = "Aucun score enregistré.";
     private MapCell? _selectedCell;
     private string _selectedType = "";
     private string _selectedStrategy = "";
@@ -35,6 +38,16 @@ public partial class MainWindowViewModel : ViewModelBase
     public RelayCommand UpgradeCommand { get; }
     public RelayCommand SellCommand { get; }
     public RelayCommand StrategyCommand { get; }
+    public RelayCommand ResetCommand { get; }
+    public RelayCommand SpellCommand { get; }
+    public string BestScores
+    {
+        get => _bestScores;
+        private set => SetProperty(ref _bestScores, value);
+    }
+    public string SpellInfo => Engine.SpellCooldown > 0
+        ? $"Recharge : {Math.Ceiling(Engine.SpellCooldown)} s"
+        : "Pluie d'étoiles : 40 dégâts sur chaque ennemi.";
     public double BoardWidth => Map.Columns * TileViewModel.Size;
     public double BoardHeight => Map.Rows * TileViewModel.Size;
 
@@ -54,7 +67,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
     public string Message { get => _message; private set => SetProperty(ref _message, value); }
     public string Status => $"Base : {Engine.BaseHealth} PV | Or : {Engine.Gold} | " +
-        $"Vague : {Engine.WaveNumber}/{Engine.TotalWaves} | Éliminations : {Engine.Kills} | {StateLabel}";
+        $"Vague : {Engine.WaveNumber}/{Engine.TotalWaves} | Score : {Engine.Score} | {StateLabel}";
     private string StateLabel => Engine.State switch
     {
         GameState.Ready => "Préparation",
@@ -104,7 +117,10 @@ public partial class MainWindowViewModel : ViewModelBase
         SellCommand = new RelayCommand(() => Act(Engine.Sell));
         StrategyCommand = new RelayCommand(() => Act(c => Engine.SetStrategy(c, _strategies[SelectedStrategy])));
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.0 / 60) };
+        ResetCommand = new RelayCommand(Reset);
+        SpellCommand = new RelayCommand(CastSpell, () => Engine.CanCastSpell);
         _timer.Tick += (_, _) => Tick();
+        LoadBestScores();
     }
 
     private void SelectCell(MapCell cell)
@@ -131,11 +147,75 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(BuildInfo));
     }
 
+    private void LoadBestScores()
+    {
+        try
+        {
+            var scores = _scoreStore.Load();
+            BestScores = scores.Count == 0 ? "Aucun score enregistré." : string.Join("  |  ", scores);
+        }
+        catch (IOException)
+        {
+            BestScores = "Impossible de lire les scores.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            BestScores = "Accès aux scores refusé.";
+        }
+    }
+
+    private void SaveScore()
+    {
+        try
+        {
+            _scoreStore.Save(Engine.Score);
+            LoadBestScores();
+        }
+        catch (IOException)
+        {
+            Message += " Score non sauvegardé.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Message += " Score non sauvegardé : accès refusé.";
+        }
+    }
+
+    private void Reset()
+    {
+        _timer.Stop();
+        _clock.Reset();
+        Engine.Reset();
+        Enemies.Clear();
+        _enemyViews.Clear();
+        _selectedCell = null;
+        SelectedType = TowerTypes[0];
+        SelectedStrategy = StrategyNames[0];
+        Message = "Nouvelle partie. Choisis une case pour construire.";
+        RefreshSelection();
+        RefreshStatus();
+    }
+
+    private void CastSpell()
+    {
+        if (!Engine.CanCastSpell) return;
+        Engine.CastSpell();
+        Message = "Pluie d'étoiles lancée !";
+        RefreshStatus();
+    }
+
+    private void RefreshStatus()
+    {
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(SpellInfo));
+        StartCommand.NotifyCanExecuteChanged();
+        SpellCommand.NotifyCanExecuteChanged();
+    }
+
     private void Start()
     {
         Engine.Start();
-        StartCommand.NotifyCanExecuteChanged();
-        OnPropertyChanged(nameof(Status));
+        RefreshStatus();
         _clock.Restart();
         _timer.Start();
     }
@@ -163,11 +243,19 @@ public partial class MainWindowViewModel : ViewModelBase
             }
             _enemyViews[enemy].Refresh(deltaTime);
         }
-        OnPropertyChanged(nameof(Status));
+        RefreshStatus();
         if (Engine.State != GameState.Running)
         {
             _timer.Stop();
-            Message = Engine.State == GameState.Won ? "Victoire !" : "Défaite !";
+
+            Message = Engine.State == GameState.Won
+                ? "Victoire !"
+                : "Défaite !";
+
+            SaveScore();
+
+            Enemies.Clear();
+            _enemyViews.Clear();
         }
     }
 }

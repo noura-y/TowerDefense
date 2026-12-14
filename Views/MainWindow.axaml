@@ -3,7 +3,7 @@
         xmlns:vm="using:TowerDefense.ViewModels"
         x:Class="TowerDefense.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Width="1000" Height="680" MinWidth="920" MinHeight="580"
+        Width="1000" Height="760" MinWidth="920" MinHeight="580"
         Background="#FAF3FA" Foreground="#30243D" RequestedThemeVariant="Light"
         Title="Tower Defense | Royaume Stellaire">
     <Window.Styles>
@@ -21,7 +21,16 @@
             <TextBlock Text="Royaume Stellaire" FontSize="28" FontWeight="Bold" Foreground="#7354A6"/>
             <TextBlock Text="Tower Defense • Protège le royaume" Foreground="#735B73"/>
             <TextBlock Text="{Binding Status}" FontSize="16"/>
-            <Button Content="Lancer les vagues" Command="{Binding StartCommand}"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Lancer les vagues" Command="{Binding StartCommand}"/>
+                <Button Content="Nouvelle partie" Command="{Binding ResetCommand}"/>
+                <Button Content="Pluie d'étoiles" Command="{Binding SpellCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding SpellInfo}" Foreground="#7354A6"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Meilleurs scores :" FontWeight="Bold"/>
+                <TextBlock Text="{Binding BestScores}"/>
+            </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="20">
                 <Grid Width="{Binding BoardWidth}" Height="{Binding BoardHeight}" VerticalAlignment="Top">
                     <ItemsControl x:Name="MapItems" ItemsSource="{Binding Tiles}">

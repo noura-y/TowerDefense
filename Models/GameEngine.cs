@@ -25,6 +25,10 @@ public class GameEngine
     public int BaseHealth { get; private set; } = 20;
     public int Gold { get; private set; } = 150;
     public int Kills { get; private set; }
+    public int Score => Kills * 100;
+    public double SpellCooldown { get; private set; }
+    public bool CanCastSpell => State == GameState.Running &&
+        SpellCooldown == 0 && _enemies.Any(e => !e.IsDead);
     public int WaveNumber => _waveIndex + 1;
     public int TotalWaves => _waves.Count;
     public GameState State { get; private set; } = GameState.Ready;
@@ -91,6 +95,31 @@ public class GameEngine
         return "Ciblage modifié.";
     }
 
+    public void Reset()
+    {
+        _enemies.Clear();
+        _towers.Clear();
+        _waveIndex = 0;
+        _remainingToSpawn = 0;
+        _spawnDelay = 0;
+        BaseHealth = 20;
+        Gold = 150;
+        Kills = 0;
+        SpellCooldown = 0;
+        State = GameState.Ready;
+    }
+
+    public void CastSpell()
+    {
+        if (!CanCastSpell) return;
+
+        foreach (Enemy enemy in _enemies)
+            if (!enemy.IsDead)
+                enemy.TakeDamage(40);
+
+        SpellCooldown = 20;
+    }
+
     public void Start()
     {
         if (State != GameState.Ready) return;
@@ -104,6 +133,7 @@ public class GameEngine
         if (State != GameState.Running) return;
         if (!double.IsFinite(deltaTime) || deltaTime < 0)
             throw new ArgumentOutOfRangeException(nameof(deltaTime));
+        SpellCooldown = Math.Max(0, SpellCooldown - deltaTime);
         WaveDefinition wave = _waves[_waveIndex];
         _spawnDelay -= deltaTime;
         while (_remainingToSpawn > 0 && _spawnDelay <= 0)
