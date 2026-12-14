@@ -9,12 +9,15 @@ public class ScoreStore
 {
     private readonly string _filename;
 
-    public ScoreStore()
+    public ScoreStore() : this(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "RoyaumeStellaire", "scores.txt"))
     {
-        string folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "RoyaumeStellaire");
-        _filename = Path.Combine(folder, "scores.txt");
+    }
+
+    public ScoreStore(string filename)
+    {
+        _filename = Path.GetFullPath(filename);
     }
 
     public List<int> Load()

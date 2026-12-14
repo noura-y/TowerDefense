@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <!-- Réutilise le modèle sans charger Avalonia ni ajouter de bibliothèque. -->
+  <ItemGroup>
+    <Compile Include="../Models/*.cs" Link="Models/%(Filename)%(Extension)" />
+    <Compile Include="../Factories/*.cs" Link="Factories/%(Filename)%(Extension)" />
+    <Compile Include="../Strategies/*.cs" Link="Strategies/%(Filename)%(Extension)" />
+    <Compile Include="../Services/ScoreStore.cs" Link="Services/ScoreStore.cs" />
+    <None Include="../Data/*.txt" Link="Data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
