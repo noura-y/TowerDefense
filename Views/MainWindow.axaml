@@ -19,7 +19,7 @@
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20" Spacing="12">
             <TextBlock Text="Royaume Stellaire" FontSize="28" FontWeight="Bold" Foreground="#7354A6"/>
-            <TextBlock Text="Tower Defense • Protège le royaume" Foreground="#735B73"/>
+            <TextBlock Text="Tower Defense • Protège le royaume !!" Foreground="#735B73"/>
             <TextBlock Text="{Binding Status}" FontSize="16"/>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="Lancer les vagues" Command="{Binding StartCommand}"/>
