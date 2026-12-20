@@ -18,8 +18,6 @@ Autrice : Noura Yassini El Bahoudi
 9. [Validation et limites](#9-validation-et-limites)
 10. [Conclusion](#10-conclusion)
 
-- [Références](#références)
-- [Utilisation de l'intelligence artificielle](#utilisation-de-lintelligence-artificielle)
 
 ## 1. Introduction
 
