@@ -5,6 +5,19 @@ ECAM Brussels Engineering School, BA3, année académique 2026-2027
 Enseignant : Quentin Lurkin  
 Autrice : Noura Yassini El Bahoudi
 
+## Table des matières
+
+1. [Introduction](#1-introduction)
+2. [Fonctionnalité supplémentaire : Pluie d'étoiles](#2-fonctionnalité-supplémentaire--pluie-détoiles)
+3. [Architecture et diagrammes de classes](#3-architecture-et-diagramme-de-classes)
+4. [Diagramme de séquence](#4-diagramme-de-séquence--construction-dune-tour)
+5. [Diagramme d'activité](#5-diagramme-dactivité--boucle-de-jeu)
+6. [Design Patterns utilisés](#6-design-patterns-utilisés)
+7. [Principes SOLID](#7-principes-solid)
+8. [Démonstration de l'extensibilité](#8-démonstration-de-lextensibilité)
+9. [Validation et limites](#9-validation-et-limites)
+10. [Conclusion](#10-conclusion)
+
 ## 1. Introduction
 
 Le projet consiste à réaliser un Tower Defense en C# avec Avalonia UI. Dans Royaume Stellaire, le joueur défend une base contre des vagues d'ennemis qui suivent un chemin défini sur une carte. Il dispose initialement de 150 pièces d'or et de 20 points de vie. Il doit utiliser ses ressources pour construire, améliorer et revendre des tours, puis adapter leur stratégie de ciblage pendant la partie.
