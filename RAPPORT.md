@@ -487,3 +487,8 @@ Les classes abstraites, les interfaces, le polymorphisme, les Factory et le patt
 - Quentin Lurkin, _Cours 1 : Rappels et relations_, _Cours 2 : Encapsulation et Immuabilité_, _Cours 3 : Héritage et polymorphisme_, _Cours 4 : Interface et classe abstraite_.
 - Quentin Lurkin, _Cours 6 : Avalonia UI_, _Cours 7 : Avalonia UI - MVVM_, _Cours 8 : Principes SOLID_, _Cours 9 : Modélisation UML_, _Cours 10 : Design Patterns_.
 - Code source du projet et [README](README.md).
+
+## Utilisation de l'intelligence artificielle
+
+ChatGPT (OpenAI) a été utilisé comme outil d'assistance
+pour la génération et la correction de code C#, la résolution des erreurs, la rédaction et la mise en page du rapport et la corrections/mise en page des diagrammes UML.
