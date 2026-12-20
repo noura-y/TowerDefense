@@ -1,6 +1,6 @@
 # Royaume Stellaire
 
-Tower Defense en C# et Avalonia UI, dans un univers royal et magique. Projet de programmation orientée objet, BA3, ECAM Brussels Engineering School.
+Tower Defense en C# et Avalonia UI - Projet de programmation orientée objet, BA3, ECAM Brussels Engineering School.
 
 ## Aperçu du jeu
 
