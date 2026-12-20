@@ -2,6 +2,10 @@
 
 Tower Defense en C# et Avalonia UI, dans un univers royal et magique. Projet de programmation orientée objet, BA3, ECAM Brussels Engineering School.
 
+## Aperçu du jeu
+
+![Royaume Stellaire en cours de partie](Assets/screenshot.png)
+
 ## Lancer le jeu
 
 Prérequis : SDK .NET 10. Depuis le dossier contenant `TowerDefense.csproj` :
@@ -21,11 +25,11 @@ La première restauration nécessite une connexion Internet pour télécharger l
 4. Utiliser Pluie d'étoiles pendant la partie : 40 dégâts avant résistance sur les ennemis présents, avec une recharge de 20 secondes.
 5. Survivre aux cinq vagues pour gagner. Si la base atteint 0 PV, la partie est perdue. Nouvelle partie réinitialise le jeu mais conserve les scores.
 
-| Tour | Prix | Comportement |
-| --- | ---: | --- |
-| Royale (R) | 50 | Dégâts directs sur une cible |
-| Magie Stellaire (S) | 80 | Dégâts de zone |
-| Givre Enchanté (G) | 65 | Dégâts et ralentissement |
+| Tour                | Prix | Comportement                 |
+| ------------------- | ---: | ---------------------------- |
+| Royale (R)          |   50 | Dégâts directs sur une cible |
+| Magie Stellaire (S) |   80 | Dégâts de zone               |
+| Givre Enchanté (G)  |   65 | Dégâts et ralentissement     |
 
 Trois types d'ennemis : sbire (rose), éclaireur (or), colosse (violet). Les stratégies disponibles sont Plus avancé, Plus proche et Plus faible. Chaque élimination rapporte de l'or et 100 points de score. Les cinq meilleurs scores des parties terminées sont stockés sous `%LOCALAPPDATA%\RoyaumeStellaire\scores.txt` sur Windows.
 
