@@ -5,6 +5,22 @@ ECAM Brussels Engineering School, BA3, année académique 2026-2027
 Enseignant : Quentin Lurkin  
 Autrice : Noura Yassini El Bahoudi
 
+## Table des matières
+
+1. [Introduction](#1-introduction)
+2. [Fonctionnalité supplémentaire : Pluie d'étoiles](#2-fonctionnalité-supplémentaire--pluie-détoiles)
+3. [Architecture et diagrammes de classes](#3-architecture-et-diagramme-de-classes)
+4. [Diagramme de séquence](#4-diagramme-de-séquence--construction-dune-tour)
+5. [Diagramme d'activité](#5-diagramme-dactivité--boucle-de-jeu)
+6. [Design Patterns utilisés](#6-design-patterns-utilisés)
+7. [Principes SOLID](#7-principes-solid)
+8. [Démonstration de l'extensibilité](#8-démonstration-de-lextensibilité)
+9. [Validation et limites](#9-validation-et-limites)
+10. [Conclusion](#10-conclusion)
+
+- [Références](#références)
+- [Utilisation de l'intelligence artificielle](#utilisation-de-lintelligence-artificielle)
+
 ## 1. Introduction
 
 Le projet consiste à réaliser un Tower Defense en C# avec Avalonia UI. Dans Royaume Stellaire, le joueur défend une base contre des vagues d'ennemis qui suivent un chemin défini sur une carte. Il dispose initialement de 150 pièces d'or et de 20 points de vie. Il doit utiliser ses ressources pour construire, améliorer et revendre des tours, puis adapter leur stratégie de ciblage pendant la partie.
@@ -39,7 +55,7 @@ Fichiers concernés : [GameEngine.cs](Models/GameEngine.cs), [Enemy.cs](Models/E
 
 ### 3.1. Organisation MVVM
 
-L'organisation s'appuie sur le pattern Model-View-ViewModel vu au cours 7. Le modèle contient l'état et les règles de la partie, le ViewModel expose cet état et les commandes nécessaires à l'interface, et la vue affiche les données à l'aide des liaisons XAML (bindings).
+L'organisation s'appuie sur le pattern Model-View-ViewModel (MVVM). Le modèle contient l'état et les règles de la partie, le ViewModel expose cet état et les commandes nécessaires à l'interface, et la vue affiche les données à l'aide des liaisons XAML (bindings).
 
 | Partie                  | Responsabilité                                                                   | Exemples                                                 |
 | ----------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -249,8 +265,6 @@ classDiagram
 
 Le ViewModel principal crée un `TileViewModel` par case et un `EnemyViewModel` pour chaque ennemi affiché. Les propriétés de position sont calculées à partir des coordonnées du modèle. La vue ne contient ni règles d'économie ni calcul des attaques. Le `DataContext` de la fenêtre est initialisé dans `App.axaml.cs`.
 
-Liens avec le cours : chapitres 1 (relations), 2 (encapsulation), 3 (héritage et polymorphisme), 4 (interfaces et classes abstraites), 6 (Avalonia UI), 7 (MVVM) et 9 (UML).
-
 ## 4. Diagramme de séquence : construction d'une tour
 
 Ce scénario commence après la sélection d'une case, d'un type de tour et d'une stratégie de ciblage. Le joueur clique sur Construire. La commande `BuildCommand` appelle `Act`, qui délègue au moteur la construction. Le moteur vérifie l'état de la partie, la case et son occupation, demande à la Factory de créer la tour, vérifie le budget puis effectue l'achat si les conditions sont remplies.
@@ -342,7 +356,7 @@ Si la liste d'ennemis actifs est vide, la phase d'examen des ennemis est ignoré
 
 ## 6. Design Patterns utilisés
 
-Les trois patterns suivants correspondent aux notions du cours 10. Les deux premiers concernent directement la structure et les comportements du moteur.
+Les deux premiers patterns concernent directement la création et les comportements des entités du jeu. Le troisième permet d'actualiser l'interface.
 
 ### 6.1. Factory (pattern de création)
 
@@ -358,7 +372,7 @@ _towerFactory.Register("Tour Royale", cell => new RoyalTower(cell));
 
 Le moteur utilise ensuite la méthode `Create(type, cell)` sans connaître la classe concrète de la tour. Le même principe est utilisé pour les ennemis. Un type supplémentaire nécessite un enregistrement et non une nouvelle condition dans le moteur.
 
-Cette implémentation est une Factory par enregistrement, conformément au principe de délégation de la création présenté au cours 10. Elle n'est pas une hiérarchie complexe de fabriques.
+Cette implémentation est une Factory par enregistrement : elle délègue la création des objets aux fonctions enregistrées.
 
 ### 6.2. Strategy (pattern comportemental)
 
@@ -377,7 +391,7 @@ var candidates = enemies.Where(e => !e.IsDead && DistanceTo(e) <= Range);
 Enemy? target = Strategy.Select(this, candidates);
 ```
 
-Le moteur peut remplacer la stratégie de la tour en appelant `ChangeStrategy`. Le comportement de ciblage est donc interchangeable sans changer ni le type ni le niveau de la tour. Le pattern applique aussi la préférence pour la composition plutôt que la multiplication des relations d'héritage (cours 3 et 10).
+Le moteur peut remplacer la stratégie de la tour en appelant `ChangeStrategy`. Le comportement de ciblage est donc interchangeable sans changer ni le type ni le niveau de la tour. Le pattern applique aussi la préférence pour la composition plutôt que la multiplication des relations d'héritage.
 
 ### 6.3. Observer (notifications de l'interface)
 
@@ -385,7 +399,7 @@ Le moteur peut remplacer la stratégie de la tour en appelant `ChangeStrategy`. 
 
 **Solution :** `ViewModelBase` hérite de `ObservableObject` du CommunityToolkit.Mvvm. Les ViewModels utilisent `OnPropertyChanged` et `SetProperty` pour notifier les changements de propriétés. Les listes d'objets affichés reposent sur `ObservableCollection`, qui notifie également les ajouts et suppressions. Les bindings de la vue réagissent à ces notifications.
 
-Ce mécanisme réutilise le principe Observer étudié aux cours 6 et 10. La bibliothèque fournit le mécanisme de notification ; le projet ne réimplémente pas une classe Observer spécifique.
+La bibliothèque fournit le mécanisme de notification du pattern Observer ; le projet ne réimplémente pas une classe Observer spécifique.
 
 ## 7. Principes SOLID
 
@@ -395,7 +409,7 @@ Une classe devrait avoir une responsabilité principale et une raison principale
 
 Dans le projet, `GameEngine` est responsable des règles du jeu alors que `ScoreStore` s'occupe exclusivement de la persistance des scores. Un changement de format de stockage, par exemple vers un fichier JSON, concerne principalement `ScoreStore` et non les méthodes d'attaque du moteur. De même, modifier la couleur des ennemis concerne `EnemyViewModel` ou la vue, et non les règles de déplacement de `Enemy`.
 
-La séparation modèle/interface, étudiée aux cours 6 et 7, participe au respect du SRP. Une limite est que `GameEngine` rassemble plusieurs règles de la partie et que le ViewModel principal gère aussi l'initialisation et le timer. Pour la taille actuelle du projet, ces responsabilités restent cohérentes. Elles pourraient être décomposées si le jeu devenait plus complexe.
+La séparation entre le modèle et l'interface participe au respect du SRP. Une limite est que `GameEngine` rassemble plusieurs règles de la partie et que le ViewModel principal gère aussi l'initialisation et le timer. Pour la taille actuelle du projet, ces responsabilités restent cohérentes. Elles pourraient être décomposées si le jeu devenait plus complexe.
 
 ### 7.2. Open/Closed Principle (OCP)
 
@@ -403,13 +417,13 @@ Une classe doit pouvoir être étendue sans devoir modifier systématiquement so
 
 `GameEngine.Update` utilise les collections d'objets de types `Tower` et `Enemy`. Lorsqu'il appelle `tower.Update` ou `enemy.Move`, il n'a pas besoin de connaître les classes concrètes. Une nouvelle tour peut hériter de `Tower` et redéfinir son attaque. Un nouveau ciblage peut implémenter `ITargetingStrategy` sans modifier les stratégies existantes ni l'algorithme d'attaque.
 
-L'enregistrement des nouveaux types dans le ViewModel initial et, pour les ennemis, leur utilisation dans le fichier de vagues restent nécessaires. Le moteur et les classes existantes de tours ou d'ennemis n'ont en revanche pas besoin d'être modifiés. Cette application pratique de l'OCP correspond aux cours 4 et 8.
+L'enregistrement des nouveaux types dans le ViewModel initial et, pour les ennemis, leur utilisation dans le fichier de vagues restent nécessaires. Le moteur et les classes existantes de tours ou d'ennemis n'ont en revanche pas besoin d'être modifiés.
 
 ### 7.3. Interface Segregation Principle (ISP)
 
 Une interface doit rester adaptée au rôle de ses utilisateurs et ne pas imposer de méthodes inutiles. `ITargetingStrategy` contient seulement le nom du ciblage et la méthode de sélection. Une stratégie n'a pas à gérer l'économie, la sauvegarde, le déplacement ou l'affichage. Chaque implémentation peut donc se concentrer sur son propre critère.
 
-Le projet illustre aussi l'inversion de dépendance à cet endroit : `Tower` dépend de l'interface de ciblage et non exclusivement d'une stratégie concrète. Il existe toutefois des dépendances concrètes ailleurs, par exemple les Factory passées au moteur. Il ne s'agit pas de prétendre à une application parfaite de tous les principes SOLID.
+Le projet illustre aussi l'inversion de dépendance à cet endroit : `Tower` dépend de l'interface de ciblage et non exclusivement d'une stratégie concrète. Il existe toutefois des dépendances concrètes ailleurs, par exemple les Factory passées au moteur.
 
 ## 8. Démonstration de l'extensibilité
 
@@ -483,10 +497,9 @@ Les classes abstraites, les interfaces, le polymorphisme, les Factory et le patt
 
 ## Références
 
-- Quentin Lurkin, _Projet 2026 - Tower Defense_, énoncé du cours PO3T.
-- Quentin Lurkin, _Cours 1 : Rappels et relations_, _Cours 2 : Encapsulation et Immuabilité_, _Cours 3 : Héritage et polymorphisme_, _Cours 4 : Interface et classe abstraite_.
-- Quentin Lurkin, _Cours 6 : Avalonia UI_, _Cours 7 : Avalonia UI - MVVM_, _Cours 8 : Principes SOLID_, _Cours 9 : Modélisation UML_, _Cours 10 : Design Patterns_.
-- Code source du projet et [README](README.md).
+- Quentin Lurkin, _Projet 2026 - Tower Defense_
+- Code source du projet et [README](README.md)
+- Cours et laboratoires de POO Ecam
 
 ## Utilisation de l'intelligence artificielle
 
