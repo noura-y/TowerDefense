@@ -2,6 +2,10 @@
 
 Tower Defense en C# et Avalonia UI - Projet de programmation orientée objet, BA3, ECAM Brussels Engineering School.
 
+## Rapport du projet
+
+[Consulter le rapport complet et les diagrammes UML](RAPPORT.md)
+
 ## Aperçu du jeu
 
 ![Royaume Stellaire en cours de partie](Assets/screenshot.png)
